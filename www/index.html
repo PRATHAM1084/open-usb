@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#131313"/>
+<meta name="description" content="Rufus USB Utility for Android - Create bootable USB drives from your phone"/>
+<title>Rufus USB Utility</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<div class="app">
+
+<!-- Header -->
+<header class="header">
+  <span class="material-symbols-outlined">usb</span>
+  <h1 class="text-headline-md" id="header-title">USB Utility</h1>
+</header>
+
+<!-- ==================== HOME PAGE ==================== -->
+<div class="main-content page active" id="page-home">
+  <!-- Status -->
+  <div class="status-bar">
+    <div class="status-indicator"><div class="pulse-dot"></div><span class="text-label-caps" style="color:var(--on-surface-variant)">SYSTEM READY</span></div>
+    <span class="text-code" style="color:var(--primary)">v2.4.0-stable</span>
+  </div>
+
+  <!-- Bento Grid -->
+  <div class="bento-grid">
+    <!-- ISO Card -->
+    <div class="bento-card" onclick="App.selectISO()">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:8px">
+        <span class="material-symbols-outlined" style="color:var(--primary)">upload_file</span>
+        <span class="text-label-caps" style="color:var(--on-surface-variant);opacity:0.6">SOURCE ISO</span>
+      </div>
+      <span class="text-title-md" style="text-align:left;display:block">Select ISO/IMG</span>
+      <p class="code-badge" id="iso-filename" style="margin-top:8px">No file selected</p>
+      <div id="iso-size-display" class="text-body-sm" style="color:var(--on-surface-variant);margin-top:4px"></div>
+      <div id="iso-hash" class="text-code" style="font-size:10px;color:var(--primary);margin-top:4px;word-break:break-all"></div>
+      <div style="margin-top:12px;display:flex;align-items:center;gap:4px;color:var(--on-surface-variant)">
+        <span class="text-body-sm">Browse files...</span>
+      </div>
+    </div>
+    <input type="file" id="file-input" class="file-input" accept=".iso,.img,.bin,.raw" onchange="App.handleFileSelect(this)"/>
+
+    <!-- Drive Card -->
+    <div class="bento-card" onclick="App.selectDrive()">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:8px">
+        <span class="material-symbols-outlined" style="color:var(--primary)">usb</span>
+        <span class="text-label-caps" style="color:var(--on-surface-variant);opacity:0.6">TARGET DRIVE</span>
+      </div>
+      <span class="text-title-md" style="text-align:left;display:block">Target USB Drive</span>
+      <div class="drive-display" style="margin-top:8px">
+        <span class="text-code" id="drive-name">SanDisk 32GB</span>
+        <span class="material-symbols-outlined" style="font-size:14px">expand_more</span>
+      </div>
+      <div style="margin-top:12px;display:flex;align-items:center;gap:8px">
+        <div style="display:flex;gap:4px"><div class="pulse-dot" style="width:6px;height:6px"></div><div style="width:6px;height:6px;border-radius:50%;background:var(--outline)"></div><div style="width:6px;height:6px;border-radius:50%;background:var(--outline)"></div></div>
+        <span class="text-body-sm" style="color:var(--on-surface-variant)" id="drive-path">/dev/sdb1</span>
+      </div>
+    </div>
+
+    <!-- Config Panel -->
+    <div class="bento-card span-2" style="cursor:default">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+        <span class="material-symbols-outlined" style="color:var(--on-surface-variant)">settings_suggest</span>
+        <span class="text-label-caps" style="color:var(--on-surface-variant)">PARTITION &amp; SYSTEM CONFIGURATION</span>
+      </div>
+      <div class="bento-grid" style="gap:16px">
+        <div class="info-row"><span class="label text-label-caps">SCHEME</span><span class="value text-title-md" id="cfg-scheme">GPT</span></div>
+        <div class="info-row"><span class="label text-label-caps">TARGET</span><span class="value text-title-md" id="cfg-target">UEFI (non CSM)</span></div>
+        <div class="info-row dim"><span class="label text-label-caps">CLUSTER</span><span class="value text-code" id="cfg-cluster">4096 bytes</span></div>
+        <div class="info-row dim"><span class="label text-label-caps">FILE SYSTEM</span><span class="value text-code" id="cfg-fs">FAT32</span></div>
+      </div>
+    </div>
+
+    <!-- Viz Area -->
+    <div class="viz-area span-2">
+      <div class="gradient"></div>
+      <div class="viz-icons">
+        <span class="material-symbols-outlined">description</span>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px"><div class="shimmer-line"></div></div>
+        <span class="material-symbols-outlined">save</span>
+      </div>
+      <p class="viz-note text-body-sm">Flash process will erase all data on the target drive.</p>
+    </div>
+  </div>
+
+  <!-- Flash Button -->
+  <div style="padding-top:16px">
+    <button class="flash-btn" id="flash-btn" onclick="App.startFlash()">
+      <span class="material-symbols-outlined" style="font-size:32px">bolt</span>
+      <span>START FLASH</span>
+    </button>
+    <p class="text-label-caps" id="estimated-time" style="text-align:center;margin-top:12px;color:var(--on-surface-variant)">ESTIMATED TIME: --:--</p>
+  </div>
+</div>
+
+<!-- ==================== PROGRESS PAGE ==================== -->
+<div class="main-content page" id="page-progress">
+  <div class="progress-container">
+    <div class="glow"></div>
+    <div class="progress-ring-wrap">
+      <svg viewBox="0 0 192 192"><circle class="progress-ring-bg" cx="96" cy="96" r="80" stroke-width="8"/><circle class="progress-ring-fg" id="progress-ring-fg" cx="96" cy="96" r="80" stroke-width="8" style="stroke-dasharray:502.65;stroke-dashoffset:502.65"/></svg>
+      <div class="progress-center"><span class="text-headline-lg" id="progress-percent">0%</span><span class="text-label-caps" style="color:var(--on-surface-variant)" id="progress-label">PROGRESS</span></div>
+    </div>
+    <div class="warning-badge">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">warning</span>
+      <span class="text-label-caps">DO NOT UNPLUG DEVICE</span>
+    </div>
+  </div>
+
+  <div class="metrics-grid">
+    <div class="metric-card"><p class="label text-label-caps" id="metric-speed-label">WRITE SPEED</p><p class="value" id="metric-speed">0.0 MB/s</p></div>
+    <div class="metric-card"><p class="label text-label-caps">TIME REMAINING</p><p class="value" id="metric-time">--:--</p></div>
+  </div>
+
+  <div class="log-viewer-wrap">
+    <div class="log-header">
+      <span class="text-label-caps" style="color:var(--on-surface-variant)">LIVE SYSTEM LOG</span>
+      <div class="log-status"><div class="pulse-dot" style="width:8px;height:8px"></div><span class="text-label-caps" style="color:var(--primary)">ACTIVE</span></div>
+    </div>
+    <div class="log-box" id="log-box"></div>
+  </div>
+
+  <div style="padding-top:16px;display:flex;justify-content:center">
+    <button class="cancel-btn" onclick="App.cancelOperation()">
+      <span class="material-symbols-outlined">cancel</span>CANCEL OPERATION
+    </button>
+  </div>
+</div>
+
+<!-- ==================== LIBRARY PAGE ==================== -->
+<div class="main-content page" id="page-library">
+  <div class="search-bar">
+    <span class="material-symbols-outlined">search</span>
+    <input type="text" id="search-input" placeholder="Search ISOs or device history..." oninput="App.searchLibrary()"/>
+  </div>
+
+  <section style="margin-bottom:32px">
+    <div class="section-header">
+      <h2 class="text-title-md"><span class="material-symbols-outlined">folder_zip</span>Recent Images</h2>
+      <button class="view-all-btn">VIEW ALL</button>
+    </div>
+    <div class="iso-grid" id="iso-grid"></div>
+  </section>
+
+  <section>
+    <div class="section-header" style="margin-bottom:16px">
+      <h2 class="text-title-md"><span class="material-symbols-outlined">history</span>Flash History</h2>
+    </div>
+    <div class="history-list" id="history-list"></div>
+  </section>
+</div>
+
+<!-- ==================== SETTINGS PAGE ==================== -->
+<div class="main-content page" id="page-settings">
+  <!-- Formatting Parameters -->
+  <div class="settings-section">
+    <h2 class="text-label-caps">FORMATTING PARAMETERS</h2>
+    <div class="settings-group">
+      <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><label class="text-title-md">Partition Scheme</label><span class="code-badge" style="font-size:12px" id="scheme-badge">GPT</span></div>
+        <div class="scheme-toggle">
+          <button class="scheme-btn active" data-val="MBR" onclick="App.setScheme('MBR')">MBR</button>
+          <button class="scheme-btn" data-val="GPT" onclick="App.setScheme('GPT')">GPT</button>
+        </div>
+      </div>
+      <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px">
+        <label class="text-title-md">Target System</label>
+        <select class="select-input" id="target-system-select" onchange="App.setTarget(this.value)">
+          <option>BIOS (or UEFI-CSM)</option><option selected>UEFI (non CSM)</option><option>UEFI + BIOS (Hybrid)</option>
+        </select>
+      </div>
+      <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px">
+        <label class="text-title-md">File System</label>
+        <div class="chip-group">
+          <button class="chip fs-chip active" data-val="FAT32" onclick="App.setFS('FAT32')">FAT32</button>
+          <button class="chip fs-chip" data-val="NTFS" onclick="App.setFS('NTFS')">NTFS</button>
+          <button class="chip fs-chip" data-val="exFAT" onclick="App.setFS('exFAT')">exFAT</button>
+        </div>
+      </div>
+      <div class="settings-row"><div class="info"><span class="title">Cluster Size</span><span class="subtitle">4096 bytes (Default)</span></div>
+        <span class="material-symbols-outlined" style="color:var(--primary);cursor:pointer">chevron_right</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advanced Drive Properties -->
+  <div class="settings-section">
+    <h2 class="text-label-caps">ADVANCED DRIVE PROPERTIES</h2>
+    <div class="settings-group">
+      <div class="settings-row"><div class="info"><span class="title">Add fixes for old BIOSes</span><span class="subtitle">Extra partition alignment &amp; dummy MBR</span></div>
+        <label class="toggle-wrap"><input type="checkbox" class="toggle-input" id="toggle-old-bios" onchange="App.toggleSetting('oldBiosFix',this.checked)"/><div class="toggle-track"></div></label>
+      </div>
+      <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px">
+        <label class="text-title-md">Use Rufus MBR with BIOS ID</label>
+        <select class="select-input" id="bios-id-select" onchange="App.setBiosId(this.value)">
+          <option selected>0x80 (Default)</option><option>0x81</option><option>0x82</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advanced Format Options -->
+  <div class="settings-section">
+    <h2 class="text-label-caps">ADVANCED FORMAT OPTIONS</h2>
+    <div class="settings-group">
+      <div class="settings-row"><div class="info"><span class="title">Check for bad blocks</span><span class="subtitle">Performs surface scan (1 pass)</span></div>
+        <label class="toggle-wrap"><input type="checkbox" class="toggle-input" id="toggle-bad-blocks" onchange="App.toggleSetting('checkBadBlocks',this.checked)"/><div class="toggle-track"></div></label>
+      </div>
+      <div class="settings-row"><div class="info"><span class="title">Repair Bad Blocks</span><span class="subtitle">Attempt to relocate data from failing sectors</span></div>
+        <label class="toggle-wrap"><input type="checkbox" class="toggle-input" id="toggle-repair-blocks" onchange="App.toggleSetting('repairBadBlocks',this.checked)"/><div class="toggle-track"></div></label>
+      </div>
+      <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:8px">
+        <label class="text-title-md">ISO Volume Label</label>
+        <input type="text" class="text-input" id="volume-label-input" placeholder="USB_DISK" onchange="App.setVolumeLabel(this.value)"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boot Options -->
+  <div class="settings-section">
+    <h2 class="text-label-caps">BOOT OPTIONS</h2>
+    <div class="settings-group">
+      <div class="settings-row"><div class="info"><span class="title">Force Large FAT32</span><span class="subtitle">Override FAT32 volume size limits</span></div>
+        <label class="toggle-wrap"><input type="checkbox" class="toggle-input" id="toggle-force-fat32" onchange="App.toggleSetting('forceLargeFAT32',this.checked)"/><div class="toggle-track"></div></label>
+      </div>
+      <div class="settings-row"><div class="info"><span class="title">Don't create a bootable drive</span><span class="subtitle">Data storage mode only</span></div>
+        <label class="toggle-wrap"><input type="checkbox" class="toggle-input" id="toggle-non-bootable" onchange="App.toggleSetting('nonBootable',this.checked)"/><div class="toggle-track"></div></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advanced Toolkit -->
+  <div class="settings-section">
+    <h2 class="text-label-caps">ADVANCED TOOLKIT</h2>
+    <div class="settings-group">
+      <div class="settings-row"><div class="info"><span class="title">Quick Format</span><span class="subtitle">Initialize file system header only</span></div>
+        <label class="toggle-wrap"><input type="checkbox" class="toggle-input" id="toggle-quick-format" checked onchange="App.toggleSetting('quickFormat',this.checked)"/><div class="toggle-track"></div></label>
+      </div>
+      <div class="settings-row">
+        <div class="info"><span class="title">Run Bad Block Scan</span><span class="subtitle">Start a surface scan on the connected drive</span></div>
+        <button class="chip active" onclick="App.startBadBlockScan()" style="flex-shrink:0">RUN SCAN</button>
+      </div>
+      <div class="settings-row"><div class="info"><span class="title">System Log Verbosity</span></div>
+        <span class="code-badge" style="font-size:12px;color:var(--on-surface-variant)">DEBUG</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Danger Zone -->
+  <div class="settings-section danger-section">
+    <h2 class="text-label-caps">CRITICAL ACTIONS</h2>
+    <button class="danger-btn" onclick="App.wipeDevice()">
+      <div><p class="title">Wipe Device Data</p><p class="subtitle">Irreversible 3-pass DoD sanitization</p></div>
+      <span class="material-symbols-outlined">delete_forever</span>
+    </button>
+  </div>
+
+  <!-- Status Card -->
+  <div class="status-card"><div class="dot"></div><span class="text-code" style="color:var(--on-surface-variant)">System ready. USB 3.0 Device detected at /dev/sdb</span></div>
+</div>
+
+<!-- ==================== BOTTOM NAV ==================== -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="home"><span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">home</span><span>Home</span></button>
+  <button class="nav-item" data-page="library"><span class="material-symbols-outlined">history</span><span>Library</span></button>
+  <button class="nav-item" data-page="settings"><span class="material-symbols-outlined">settings</span><span>Settings</span></button>
+</nav>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">Confirm</h3>
+    <p id="modal-msg">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="App.closeModal()">CANCEL</button>
+      <button class="modal-btn confirm" id="modal-confirm-btn">CONFIRM</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Rufus USB Utility</string>
+    <string name="title_activity_main">Rufus USB Utility</string>
+    <string name="package_name">com.rufus.android</string>
+    <string name="custom_url_scheme">com.rufus.android</string>
+</resources>
